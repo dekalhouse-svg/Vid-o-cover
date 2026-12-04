@@ -137,9 +137,17 @@ async function flush() {
   sending = false;
 }
 function showAd() {
-  if (!ads.length) { $('ad').hidden = true; return; }
+  if (!ads.length) {
+    cur = null;
+    $('ad').classList.remove('has-ad');
+    $('adimg').removeAttribute('src');
+    $('ad').removeAttribute('href');
+    $('ad').hidden = false;
+    return;
+  }
   cur = ads[ai++ % ads.length];
-  $('adimg').src = cur.image; $('adimg').alt = cur.title; $('ad').href = cur.link; $('ad').hidden = false;
+  $('adimg').src = cur.image; $('adimg').alt = cur.title;
+  $('ad').href = cur.link; $('ad').classList.add('has-ad'); $('ad').hidden = false;
   track('ad_view', cur.id);
 }
 async function loadAds() {
@@ -151,6 +159,7 @@ async function loadAds() {
 }
 $('ad').onclick = e => {
   e.preventDefault();
+  if (!cur) return;
   if (!navigator.onLine) return note('Pas de connexion : le lien s’ouvrira avec internet.');
   track('ad_click', cur.id); window.open(cur.link, '_blank', 'noopener');
 };
